@@ -114,3 +114,7 @@ In each event below, one photon Compton-scattered in its first crystal and was a
 | 421 | 6, 22 | 6, 23 | Crystal 22 collected 113.62 keV from the scatter. Crystal 23 collected the remaining 397.38 keV. |
 | 661 | 15, 31 | 15, 30 | Crystal 31 collected 130.64 keV from the scatter. Crystal 30 collected the remaining 380.36 keV. |
 | 832 | 6, 22 | 6, 23 | Crystal 22 collected 148.47 keV. After a further Rayleigh scatter there with no energy loss, the photon deposited 362.53 keV in crystal 23. |
+
+![Five PET rings showing first and recorded pairs for events 90, 263, 421, 661 and 832](docs/off-diagonal-events.png)
+
+Each panel shows one event on the 32-crystal ring. The dashed blue line joins the two first-interaction crystals. The solid orange line joins the two crystals that reached 350 keV. The lines share one endpoint in every panel, while the other endpoint shifts by one crystal.
