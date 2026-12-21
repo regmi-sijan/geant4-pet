@@ -83,6 +83,40 @@ Before the first event, [`main()`](pet_ring.cc#L139-L155) sets the seed to `1234
 | After every transport step | [`Score::UserSteppingAction()`](pet_ring.cc#L118-L135) | For a step starting in a crystal, adds the deposited energy from the tracked particle to that crystal's total. For an original photon's electromagnetic interaction, it also records the process and remembers the first such interaction for that photon. |
 | Once tracking finishes | [`Readout::EndOfEventAction()`](pet_ring.cc#L95-L109) | Scans the crystal totals and counts those at or above 350 keV. Exactly two fired crystals give a coincidence. |
 
+#### Sequence diagram for one PET event
+
+```mermaid
+sequenceDiagram
+    participant G as Geant4
+    participant R as Ring
+    participant P as PairSource
+    participant S as Score
+    participant E as Readout
+    participant F as CSV files
+    Note over G,F: Run setup (once)
+    E->>F: Open all four files and write headers
+    G->>R: Construct()
+    Note over G,F: One event
+    G->>P: GeneratePrimaries()
+    P-->>G: Event with two back-to-back photons
+    G->>E: BeginOfEventAction()
+    E->>E: Reset energy totals and first-hit records
+    loop Each transport step
+        G->>S: UserSteppingAction(step)
+        opt Step starts in a crystal
+            S->>E: Add deposited energy to crystal total
+            opt Primary photon undergoes an electromagnetic interaction
+                S->>E: Save first crystal and process if unset
+                S->>F: Append row to pet-events-interactions.csv
+            end
+        end
+    end
+    G->>E: EndOfEventAction()
+    E->>F: pet-events-deposits.csv (one row per positive crystal total)
+    E->>F: pet-events-first.csv (one row per primary photon)
+    E->>F: pet-events.csv (one row with coincidence decision)
+```
+
 **When the CSV rows are written.** With `pet-events.csv` as the output name, the callbacks write the following rows in order.
 
 1. **During stepping**, `Score` appends a row to `pet-events-interactions.csv` for each qualifying primary-photon interaction, including its crystal, process, and photon energies before and after the step.
