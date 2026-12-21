@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="title desc">
+  <title id="title">Longitudinal section of the PET ring</title>
+  <desc id="desc">The z axis runs horizontally. Two teal strips show the ring wall above and below the source. A solid orange photon pair intersects the crystals. A dashed pair from a separate example escapes through the two open ends.</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#c45d16"/>
+    </marker>
+  </defs>
+  <rect width="640" height="300" rx="12" fill="#f6fafb"/>
+  <!-- Section through the center at five pixels per centimeter. -->
+  <path d="M22 150 H299" stroke="#adbcc4"/>
+  <g fill="#187e82">
+    <rect x="120" y="40" width="80" height="10"/>
+    <rect x="120" y="250" width="80" height="10"/>
+  </g>
+  <g fill="none" stroke="#c45d16" stroke-width="2.7" marker-end="url(#tip)">
+    <path d="M160 150 L182 50"/>
+    <path d="M160 150 L138 250"/>
+    <path d="M160 150 L280 106" stroke-dasharray="6 4"/>
+    <path d="M160 150 L40 194" stroke-dasharray="6 4"/>
+  </g>
+  <circle cx="160" cy="150" r="5" fill="#283f50"/>
+  <g font-family="Arial, sans-serif" fill="#253f50">
+    <text x="298" y="166" font-size="14">z</text>
+    <text x="330" y="78" font-size="23" font-weight="bold">Longitudinal view</text>
+    <text x="330" y="108" font-size="16">Section through the ring axis</text>
+    <text x="330" y="155" font-size="16">BGO spans z = −8 to +8 cm</text>
+    <text x="330" y="181" font-size="16">Inner radius: 20 cm</text>
+    <text x="330" y="207" font-size="16">Wall thickness: 2 cm</text>
+  </g>
+</svg>

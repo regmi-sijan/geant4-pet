@@ -4,6 +4,10 @@
 
 The orange arrows show one possible emission direction in the plane of the ring.
 
+![Longitudinal PET section with the ring axis horizontal and two example photon-pair directions](docs/pet-longitudinal.svg)
+
+In this side view, the two teal strips are cuts through the same crystal ring. The solid arrows show a back-to-back pair aimed at the crystals. The dashed arrows show a separate pair escaping through the open ends.
+
 ![PET ring with blue chords for directly opposite crystal pairs and orange chords for the four off-diagonal pairs](docs/coincidences-ring.png)
 
 The 1,000-event pilot (seed `12345`) recorded **209 coincidences**. Blue chords
