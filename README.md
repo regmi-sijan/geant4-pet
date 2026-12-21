@@ -1,5 +1,7 @@
 # PET ring in Geant4
 
+[Geometry and physics guide (PDF, 6 pages)](docs/geant4-pet-geometry-physics-guide.pdf) — Follow a photon from the source through the detector and see how event 90 produced its recorded crystal pair.
+
 ![Transverse view of the 32-sector BGO PET detector with a central source and two oppositely directed photons](docs/pet-ring.svg)
 
 The orange arrows show one possible emission direction in the plane of the ring.
