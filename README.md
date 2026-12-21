@@ -4,6 +4,13 @@
 
 The orange arrows show one possible emission direction in the plane of the ring.
 
+![PET ring with blue chords for directly opposite crystal pairs and orange chords for the four off-diagonal pairs](docs/coincidences-ring.png)
+
+The 1,000-event pilot (seed `12345`) recorded **209 coincidences**. Blue chords
+represent 204 events in directly opposite crystals. Orange chords represent
+the other 5 events: pair 6–23 fired twice, and pairs 11–26, 14–29, and 15–30
+fired once each. Each chord connects the two crystals that reached 350 keV.
+
 Each event represents an annihilation at rest at the center of an air-filled
 ring. The source emits two 511 keV photons in opposite directions along a
 random isotropic axis. Geant4 transports both photons and their secondary
