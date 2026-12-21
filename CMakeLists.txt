@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(PetRing LANGUAGES CXX)
+find_package(Geant4 REQUIRED)
+add_executable(pet_ring pet_ring.cc)
+target_compile_features(pet_ring PRIVATE cxx_std_17)
+target_include_directories(pet_ring PRIVATE ${Geant4_INCLUDE_DIRS})
+target_link_libraries(pet_ring PRIVATE ${Geant4_LIBRARIES})

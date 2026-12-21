@@ -1,0 +1,27 @@
+name: PET ring example
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: pet
+          create-args: >-
+            -c conda-forge geant4=11.4 cmake ninja cxx-compiler
+      - name: Build and simulate
+        shell: micromamba-shell {0}
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          build/pet_ring 1000 pet-events.csv
+          python3 verify.py pet-events.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pet-ring-results
+          path: pet-events.csv
+          if-no-files-found: error
