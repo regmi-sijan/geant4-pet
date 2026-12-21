@@ -51,8 +51,19 @@ To follow one event through the four files, look for the same `event_id` in each
 3. **Energy per crystal** — `pet-events-deposits.csv` totals the energy left by all particles in each crystal for that event. Every positive total appears, including deposits below 350 keV.
 4. **Coincidence decision** — `pet-events.csv` gives one row for the emitted pair. If exactly two crystals each collected at least 350 keV, the row records `coincidence=1` and identifies the two crystals.
 
-CMakeLists.txt builds the executable against Geant4.
-In a configured Geant4 environment:
+### What runs during a PET simulation?
+
+[`pet_ring.cc`](pet_ring.cc) is the project's only C++ source file. The compiled executable uses the installed Geant4 libraries and physics data. Running it in a configured Geant4 environment produces all four CSV files.
+
+| Component | Role |
+| --- | --- |
+| `pet_ring.cc` | Defines the 32-crystal detector and the back-to-back photon source. Its scoring code records interactions and sums deposited energy by crystal. At the end of each event, its readout applies the 350 keV threshold, decides whether there was a coincidence, and records the result. |
+| Geant4 | When the program calls `manager.BeamOn(events)`, Geant4 runs the event loop. It transports photons and secondary particles through the geometry, samples interactions using the configured physics list, and passes each step to the scoring code. |
+| [CMakeLists.txt](CMakeLists.txt) | At build time, CMake finds Geant4 and configures the compiler and linker to build the `pet_ring` executable from `pet_ring.cc`. |
+| [verify.py](verify.py) | After the cloud pilot finishes, this script reads the main event CSV, checks the 1,000 event IDs and coincidence decisions, validates the recorded pairs and energies for coincidences, and prints the coincidence count. |
+| [GitHub Actions workflow](.github/workflows/pet.yml) | Sets up Geant4 11.4 and the build tools on a cloud runner, builds the executable, runs 1,000 events, calls `verify.py`, and uploads the four CSVs as the `pet-ring-results` artifact. |
+
+To build and run the same pilot locally in a configured Geant4 environment, use these commands.
 
 ```bash
 cmake -S . -B build-pet
