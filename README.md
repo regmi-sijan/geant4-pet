@@ -40,6 +40,8 @@ readout, electronic timing, accidental coincidences and image reconstruction.
 
 ## Code
 
+![PET simulation workflow from ring geometry and photon generation through crystal scoring and CSV output](docs/pet-workflow.png)
+
 In `pet_ring.cc`, Ring constructs the crystals, PairSource generates the two
 primaries, Score accumulates energy by crystal copy number and Readout writes
 the event decision. CMakeLists.txt builds the executable against Geant4.
