@@ -71,6 +71,25 @@ cmake --build build-pet
 ./build-pet/pet_ring 1000 pet-events.csv
 ```
 
+### Geant4 callback order in `pet_ring.cc`
+
+Before the first event, [`main()`](pet_ring.cc#L139-L155) sets the seed to `12345` and registers the detector, physics list, source, event action, and stepping action with the run manager. When `main()` constructs `Readout`, its constructor opens all four CSV files and writes their headers. Geant4 then calls the methods below in this order.
+
+| When | Method | What happens |
+| --- | --- | --- |
+| Once, during `manager.Initialize()` | [`Ring::Construct()`](pet_ring.cc#L34-L49) | Places 32 BGO crystal sectors in the air-filled world. Their copy numbers, 0 through 31, become the crystal IDs in the CSVs. |
+| First, for each event in `manager.BeamOn(events)` | [`PairSource::GeneratePrimaries()`](pet_ring.cc#L55-L64) | Samples one direction and fires the particle gun twice at the origin, creating two 511 keV photons traveling in opposite directions. |
+| Before tracking starts | [`Readout::BeginOfEventAction()`](pet_ring.cc#L89-L94) | Saves the event ID, clears the 32 energy totals, and resets each photon's first crystal and process to `-1` and `none`. |
+| After every transport step | [`Score::UserSteppingAction()`](pet_ring.cc#L118-L135) | For a step starting in a crystal, adds the deposited energy from the tracked particle to that crystal's total. For an original photon's electromagnetic interaction, it also records the process and remembers the first such interaction for that photon. |
+| Once tracking finishes | [`Readout::EndOfEventAction()`](pet_ring.cc#L95-L109) | Scans the crystal totals and counts those at or above 350 keV. Exactly two fired crystals give a coincidence. |
+
+**When the CSV rows are written.** With `pet-events.csv` as the output name, the callbacks write the following rows in order.
+
+1. **During stepping**, `Score` appends a row to `pet-events-interactions.csv` for each qualifying primary-photon interaction, including its crystal, process, and photon energies before and after the step.
+2. **At event end**, `Readout` writes one row to `pet-events-deposits.csv` for each crystal with a positive total deposit, including crystals below threshold.
+3. **After scanning the crystals**, `Readout` writes two rows to `pet-events-first.csv`, one for each original photon, using the first-interaction records saved during stepping.
+4. **Last**, `Readout` writes one summary row to `pet-events.csv` with the fired-crystal count, coincidence flag, and the IDs and energies of up to two fired crystals.
+
 ### Worked example — event 90
 
 In the [1,000-event cloud pilot](https://github.com/regmi-sijan/geant4-pet/actions/runs/50885572753), the photons first interacted in crystals **27 and 11**, directly opposite each other in the 32-crystal ring. The recorded coincidence was **11 and 26**. These are all the rows for event 90, in their original order within each file.
