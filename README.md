@@ -42,9 +42,16 @@ readout, electronic timing, accidental coincidences and image reconstruction.
 
 ![PET simulation workflow from ring geometry and photon generation through crystal scoring and CSV output](docs/pet-workflow.png)
 
-In `pet_ring.cc`, Ring constructs the crystals, PairSource generates the two
-primaries, Score accumulates energy by crystal copy number and Readout writes
-the event decision. CMakeLists.txt builds the executable against Geant4.
+Each event starts with two 511 keV photons emitted back to back from the center
+of the ring. Geant4 tracks both photons and the secondary particles they produce.
+To follow one event through the four files, look for the same `event_id` in each.
+
+1. **First interaction** — `pet-events-first.csv` gives one row per original photon, with its first crystal and electromagnetic process. A crystal ID of `-1` means the photon had no such interaction in the ring.
+2. **Interaction history** — `pet-events-interactions.csv` records each electromagnetic interaction of an original photon inside a crystal. Follow its `primary_track_id` and step number to see where it interacted and how its energy changed.
+3. **Energy per crystal** — `pet-events-deposits.csv` totals the energy left by all particles in each crystal for that event. Every positive total appears, including deposits below 350 keV.
+4. **Coincidence decision** — `pet-events.csv` gives one row for the emitted pair. If exactly two crystals each collected at least 350 keV, the row records `coincidence=1` and identifies the two crystals.
+
+CMakeLists.txt builds the executable against Geant4.
 In a configured Geant4 environment:
 
 ```bash
