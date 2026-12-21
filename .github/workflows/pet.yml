@@ -23,5 +23,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pet-ring-results
-          path: pet-events.csv
+          path: pet-events*.csv
           if-no-files-found: error

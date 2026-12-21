@@ -10,6 +10,7 @@
 #include "G4RandomDirection.hh"
 #include "G4RunManager.hh"
 #include "G4Step.hh"
+#include "G4VProcess.hh"
 #include "G4Transform3D.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Tubs.hh"
@@ -21,6 +22,8 @@
 #include <array>
 #include <fstream>
 #include <iostream>
+#include <filesystem>
+#include <iomanip>
 #include <stdexcept>
 
 constexpr int crystals = 32;
@@ -65,20 +68,42 @@ class Readout : public G4UserEventAction {
  public:
   std::array<double, crystals> energy{};
   std::ofstream output;
+  std::ofstream first, interactions, deposits;
+  std::array<int,2> firstCell;
+  std::array<std::string,2> firstProcess;
+  int eventId = 0;
   explicit Readout(const char* path) {
+    auto prefix = std::filesystem::path(path).replace_extension().string();
+    for (auto* stream : {&first, &interactions, &deposits})
+      stream->exceptions(std::ios::failbit | std::ios::badbit);
+    first.open(prefix + "-first.csv");
+    interactions.open(prefix + "-interactions.csv");
+    deposits.open(prefix + "-deposits.csv");
+    first << "event_id,primary_track_id,first_crystal,first_process\n";
+    interactions << "event_id,primary_track_id,step,crystal,process,pre_keV,post_keV\n" << std::setprecision(12);
+    deposits << "event_id,crystal,energy_keV,above_threshold\n" << std::setprecision(12);
     output.exceptions(std::ios::failbit | std::ios::badbit);
     output.open(path);
     output << "event_id,fired_crystals,coincidence,crystal_a,crystal_b,energy_a_keV,energy_b_keV\n";
   }
-  void BeginOfEventAction(const G4Event*) override { energy.fill(0); }
+  void BeginOfEventAction(const G4Event* event) override {
+    eventId = event->GetEventID();
+    energy.fill(0);
+    firstCell.fill(-1);
+    firstProcess.fill("none");
+  }
   void EndOfEventAction(const G4Event* event) override {
     int count = 0, a = -1, b = -1;
     for (int i = 0; i < crystals; ++i) {
+      if (energy[i] > 0)
+        deposits << eventId << ',' << i << ',' << energy[i]/keV << ',' << (energy[i]>=350*keV) << '\n';
       if (energy[i] < 350*keV) continue;
       if (count == 0) a = i;
       if (count == 1) b = i;
       ++count;
     }
+    for (int i=0; i<2; ++i)
+      first << eventId << ',' << i+1 << ',' << firstCell[i] << ',' << firstProcess[i] << '\n';
     output << event->GetEventID() << ',' << count << ',' << (count == 2) << ','
            << a << ',' << b << ',' << (a < 0 ? 0 : energy[a]/keV) << ','
            << (b < 0 ? 0 : energy[b]/keV) << '\n';
@@ -92,8 +117,22 @@ class Score : public G4UserSteppingAction {
   Score(const Ring& r, Readout& out) : ring(r), readout(out) {}
   void UserSteppingAction(const G4Step* step) override {
     auto volume = step->GetPreStepPoint()->GetPhysicalVolume();
-    if (volume->GetLogicalVolume() == ring.crystal)
-      readout.energy.at(volume->GetCopyNo()) += step->GetTotalEnergyDeposit();
+    if (volume->GetLogicalVolume() != ring.crystal) return;
+    const int cell = volume->GetCopyNo();
+    readout.energy.at(cell) += step->GetTotalEnergyDeposit();
+    auto* track = step->GetTrack();
+    auto* post = step->GetPostStepPoint();
+    auto* process = post->GetProcessDefinedStep();
+    if (track->GetParentID() != 0 || !process || process->GetProcessType() != fElectromagnetic) return;
+    int id = track->GetTrackID();
+    const auto& name = process->GetProcessName();
+    if (readout.firstCell.at(id-1) == -1) {
+      readout.firstCell[id-1] = cell;
+      readout.firstProcess[id-1] = name;
+    }
+    readout.interactions << readout.eventId << ',' << id << ',' << track->GetCurrentStepNumber()
+      << ',' << cell << ',' << name << ',' << step->GetPreStepPoint()->GetKineticEnergy()/keV
+      << ',' << post->GetKineticEnergy()/keV << '\n';
   }
 };
 
