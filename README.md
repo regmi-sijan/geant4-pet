@@ -103,3 +103,14 @@ event_id,fired_crystals,coincidence,crystal_a,crystal_b,energy_a_keV,energy_b_ke
 Track 2 scattered and was absorbed in crystal 11, which collected all 511 keV. Track 1 underwent Compton scattering (`compt`) in crystal 27 and continued into neighboring crystal 26 with 354.94 keV. There it underwent Rayleigh scattering (`Rayl`) with unchanged energy, followed by photoelectric absorption (`phot`).
 
 Crystal 27 collected only 156.06 keV, below the 350 keV firing threshold. Crystals 11 and 26 both passed, so the readout recorded that pair. Their IDs differ by 15, one crystal short of the directly opposite separation of 16.
+
+### Other off-diagonal coincidences
+
+In each event below, one photon Compton-scattered in its first crystal and was absorbed in a neighboring crystal. Only the neighbor reached the 350 keV threshold on that side of the ring. The other photon deposited all 511 keV in its first crystal. Both pair columns list crystal IDs in ascending order.
+
+| Event | First crystal pair | Recorded pair | Why the pair shifted |
+| --- | --- | --- | --- |
+| 263 | 13, 29 | 14, 29 | Crystal 13 collected 17.90 keV from the Compton scatter. Crystal 14 collected the remaining 493.10 keV. |
+| 421 | 6, 22 | 6, 23 | Crystal 22 collected 113.62 keV from the scatter. Crystal 23 collected the remaining 397.38 keV. |
+| 661 | 15, 31 | 15, 30 | Crystal 31 collected 130.64 keV from the scatter. Crystal 30 collected the remaining 380.36 keV. |
+| 832 | 6, 22 | 6, 23 | Crystal 22 collected 148.47 keV. After a further Rayleigh scatter there with no energy loss, the photon deposited 362.53 keV in crystal 23. |
