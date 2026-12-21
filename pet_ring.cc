@@ -71,6 +71,8 @@ class Readout : public G4UserEventAction {
   std::ofstream first, interactions, deposits;
   std::array<int,2> firstCell;
   std::array<std::string,2> firstProcess;
+  std::array<G4ThreeVector,2> initialDirection;
+  std::array<bool,2> enteredCrystal;
   int eventId = 0;
   explicit Readout(const char* path) {
     auto prefix = std::filesystem::path(path).replace_extension().string();
@@ -79,7 +81,7 @@ class Readout : public G4UserEventAction {
     first.open(prefix + "-first.csv");
     interactions.open(prefix + "-interactions.csv");
     deposits.open(prefix + "-deposits.csv");
-    first << "event_id,primary_track_id,first_crystal,first_process\n";
+    first << "event_id,primary_track_id,first_crystal,first_process,dir_x,dir_y,dir_z,entered_crystal\n" << std::setprecision(17);
     interactions << "event_id,primary_track_id,step,crystal,process,pre_keV,post_keV\n" << std::setprecision(12);
     deposits << "event_id,crystal,energy_keV,above_threshold\n" << std::setprecision(12);
     output.exceptions(std::ios::failbit | std::ios::badbit);
@@ -89,6 +91,7 @@ class Readout : public G4UserEventAction {
   void BeginOfEventAction(const G4Event* event) override {
     eventId = event->GetEventID();
     energy.fill(0);
+    enteredCrystal.fill(false);
     firstCell.fill(-1);
     firstProcess.fill("none");
   }
@@ -103,7 +106,9 @@ class Readout : public G4UserEventAction {
       ++count;
     }
     for (int i=0; i<2; ++i)
-      first << eventId << ',' << i+1 << ',' << firstCell[i] << ',' << firstProcess[i] << '\n';
+      first << eventId << ',' << i+1 << ',' << firstCell[i] << ',' << firstProcess[i]
+            << ',' << initialDirection[i].x() << ',' << initialDirection[i].y()
+            << ',' << initialDirection[i].z() << ',' << enteredCrystal[i] << '\n';
     output << event->GetEventID() << ',' << count << ',' << (count == 2) << ','
            << a << ',' << b << ',' << (a < 0 ? 0 : energy[a]/keV) << ','
            << (b < 0 ? 0 : energy[b]/keV) << '\n';
@@ -117,10 +122,14 @@ class Score : public G4UserSteppingAction {
   Score(const Ring& r, Readout& out) : ring(r), readout(out) {}
   void UserSteppingAction(const G4Step* step) override {
     auto volume = step->GetPreStepPoint()->GetPhysicalVolume();
+    auto* track = step->GetTrack();
+    if (track->GetParentID() == 0 && track->GetCurrentStepNumber() == 1)
+      readout.initialDirection.at(track->GetTrackID()-1) = track->GetVertexMomentumDirection();
     if (volume->GetLogicalVolume() != ring.crystal) return;
     const int cell = volume->GetCopyNo();
     readout.energy.at(cell) += step->GetTotalEnergyDeposit();
-    auto* track = step->GetTrack();
+    if (track->GetParentID() == 0)
+      readout.enteredCrystal.at(track->GetTrackID()-1) = true;
     auto* post = step->GetPostStepPoint();
     auto* process = post->GetProcessDefinedStep();
     if (track->GetParentID() != 0 || !process || process->GetProcessType() != fElectromagnetic) return;

@@ -30,6 +30,17 @@ The pilot has 1,000 events and a fixed random seed.
 
 ## Read the results
 
+The 1,000-event pilot (seed `12345`) had 647 events with zero fired crystals.
+In 16 of them, crystals received energy but stayed below 350 keV. The other
+631 events had no energy deposit in any crystal. Matching their event IDs to
+the two primary photons' `entered_crystal` flags gave the following counts.
+
+| Primary photons that entered a crystal | Events with zero deposited energy |
+| --- | ---: |
+| Neither photon (both missed the ring) | 616 |
+| One photon | 0 |
+| Both photons | 15 |
+
 One CSV row represents one emitted pair. A crystal fires when its total
 deposited energy reaches 350 keV. Exactly two fired crystals in the same
 event give a coincidence. Their zero-based IDs identify the ends of an
@@ -50,7 +61,7 @@ Each event starts with two 511 keV photons emitted back to back from the center
 of the ring. Geant4 tracks both photons and the secondary particles they produce.
 To follow one event through the four files, look for the same `event_id` in each.
 
-1. **First interaction** — `pet-events-first.csv` gives one row per original photon, with its first crystal and electromagnetic process. A crystal ID of `-1` means the photon had no such interaction in the ring.
+1. **First interaction** — `pet-events-first.csv` gives one row per original photon, with its first crystal and electromagnetic process. A crystal ID of `-1` means the photon had no such interaction in the ring. The unit vector (`dir_x`, `dir_y`, `dir_z`) gives its initial direction. The `entered_crystal` flag is 1 if the primary took a step inside any BGO crystal, including a crossing with zero energy deposit.
 2. **Interaction history** — `pet-events-interactions.csv` records each electromagnetic interaction of an original photon inside a crystal. Follow its `primary_track_id` and step number to see where it interacted and how its energy changed.
 3. **Energy per crystal** — `pet-events-deposits.csv` totals the energy left by all particles in each crystal for that event. Every positive total appears, including deposits below 350 keV.
 4. **Coincidence decision** — `pet-events.csv` gives one row for the emitted pair. If exactly two crystals each collected at least 350 keV, the row records `coincidence=1` and identifies the two crystals.
@@ -146,7 +157,7 @@ sequenceDiagram
 
 ### Worked example — event 90
 
-In the [1,000-event cloud pilot](https://github.com/regmi-sijan/geant4-pet/actions/runs/50885572753), the photons first interacted in crystals **27 and 11**, directly opposite each other in the 32-crystal ring. The recorded coincidence was **11 and 26**. These are all the rows for event 90, in their original order within each file.
+In the [1,000-event cloud pilot](https://github.com/regmi-sijan/geant4-pet/actions/runs/50885572753), the photons first interacted in crystals **27 and 11**, directly opposite each other in the 32-crystal ring. The recorded coincidence was **11 and 26**. These are all the rows for event 90 from the original pilot, before direction and entry fields were added.
 
 **`pet-events-first.csv`**
 
