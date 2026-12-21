@@ -63,13 +63,29 @@ To follow one event through the four files, look for the same `event_id` in each
 | [verify.py](verify.py) | After the cloud pilot finishes, this script reads the main event CSV, checks the 1,000 event IDs and coincidence decisions, validates the recorded pairs and energies for coincidences, and prints the coincidence count. |
 | [GitHub Actions workflow](.github/workflows/pet.yml) | Sets up Geant4 11.4 and the build tools on a cloud runner, builds the executable, runs 1,000 events, calls `verify.py`, and uploads the four CSVs as the `pet-ring-results` artifact. |
 
-To build and run the same pilot locally in a configured Geant4 environment, use these commands.
+### How CMake finds Geant4
+
+During configuration, `find_package(Geant4 REQUIRED)` reads `Geant4Config.cmake` to learn which headers and libraries to use. You can give CMake the exact directory containing that file. Otherwise it checks its cached package path and configured search locations. The compiler uses the headers at build time, and the executable loads the linked libraries at runtime.
+
+**On the project Mac**, the existing Geant4 11.4.2 build and its zsh environment script live alongside the PET repository. In Terminal, load that environment, confirm the package file exists, and configure the PET build:
+
+```zsh
+cd "$HOME/Documents/ChatGPT/GEANT4"
+source ./geant4-11.4.2-env.sh
+ls "$GEANT4_DIR/Geant4Config.cmake"
+cd pet-example
+cmake -S . -B build-pet -DGeant4_DIR="$GEANT4_DIR"
+grep '^Geant4_DIR:' build-pet/CMakeCache.txt
+```
+
+The script sets the shell variable `GEANT4_DIR` to the local `geant4-v11.4.2-build` directory and sets the runtime library and physics-data paths. The mixed-case `Geant4_DIR` is CMake's setting. The final command shows the directory CMake selected. In the same terminal, build the executable and run the pilot:
 
 ```bash
-cmake -S . -B build-pet
 cmake --build build-pet
 ./build-pet/pet_ring 1000 pet-events.csv
 ```
+
+**On GitHub Actions**, the [workflow](.github/workflows/pet.yml) checks out the PET repository on an Ubuntu runner. Micromamba creates an environment named `pet` and installs `geant4=11.4`, CMake, Ninja, and a C++ compiler from conda-forge. CMake runs inside that environment and finds the runner's own Geant4 package. The runner then builds, simulates, verifies the event summary, and uploads the CSV files independently of the Mac.
 
 ### Geant4 callback order in `pet_ring.cc`
 
