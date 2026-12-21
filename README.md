@@ -1,5 +1,9 @@
 # PET ring in Geant4
 
+![Transverse view of the 32-sector BGO PET detector with a central source and two oppositely directed photons](docs/pet-ring.svg)
+
+The orange arrows show one possible emission direction in the plane of the ring.
+
 Each event represents an annihilation at rest at the center of an air-filled
 ring. The source emits two 511 keV photons in opposite directions along a
 random isotropic axis. Geant4 transports both photons and their secondary
