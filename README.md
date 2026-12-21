@@ -59,3 +59,47 @@ cmake -S . -B build-pet
 cmake --build build-pet
 ./build-pet/pet_ring 1000 pet-events.csv
 ```
+
+### Worked example — event 90
+
+In the [1,000-event cloud pilot](https://github.com/regmi-sijan/geant4-pet/actions/runs/50885572753), the photons first interacted in crystals **27 and 11**, directly opposite each other in the 32-crystal ring. The recorded coincidence was **11 and 26**. These are all the rows for event 90, in their original order within each file.
+
+**`pet-events-first.csv`**
+
+```csv
+event_id,primary_track_id,first_crystal,first_process
+90,1,27,compt
+90,2,11,compt
+```
+
+**`pet-events-interactions.csv`**
+
+```csv
+event_id,primary_track_id,step,crystal,process,pre_keV,post_keV
+90,2,2,11,compt,511,301.003206289
+90,2,3,11,Rayl,301.003206289,301.003206289
+90,2,4,11,phot,301.003206289,0
+90,1,2,27,compt,511,354.940267161
+90,1,4,26,Rayl,354.940267161,354.940267161
+90,1,5,26,phot,354.940267161,0
+```
+
+**`pet-events-deposits.csv`**
+
+```csv
+event_id,crystal,energy_keV,above_threshold
+90,11,511,1
+90,26,354.940267161,1
+90,27,156.059732839,0
+```
+
+**`pet-events.csv`**
+
+```csv
+event_id,fired_crystals,coincidence,crystal_a,crystal_b,energy_a_keV,energy_b_keV
+90,2,1,11,26,511,354.94
+```
+
+Track 2 scattered and was absorbed in crystal 11, which collected all 511 keV. Track 1 underwent Compton scattering (`compt`) in crystal 27 and continued into neighboring crystal 26 with 354.94 keV. There it underwent Rayleigh scattering (`Rayl`) with unchanged energy, followed by photoelectric absorption (`phot`).
+
+Crystal 27 collected only 156.06 keV, below the 350 keV firing threshold. Crystals 11 and 26 both passed, so the readout recorded that pair. Their IDs differ by 15, one crystal short of the directly opposite separation of 16.
